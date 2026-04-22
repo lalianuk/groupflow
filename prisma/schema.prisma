@@ -1,0 +1,395 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+    url = env("DATABASE_URL")
+}
+
+model User {
+    id String @id @default(uuid())
+    email String @unique
+    encrypted_password String
+    last_sign_in_at DateTime
+    created_at DateTime
+    updated_at DateTime
+    display_name String
+    is_admin Boolean
+    access_level Json @default("{}")
+
+    @@map("users")
+}
+
+model SiteConfiguration {
+    id String @id @default(uuid())
+    app_name String @default("ERP Management")
+    app_description String? @default("Enterprise Resource Planning System")
+    logo_file Bytes?
+    logo_filename String?
+    has_logo Boolean @default(false)
+    favicon_file Bytes?
+    favicon_filename String?
+    has_favicon Boolean @default(false)
+    primary_color String? @default("#3b82f6")
+    secondary_color String? @default("#64748b")
+    created_at DateTime @default(now())
+    updated_at DateTime @updatedAt
+
+    @@map("site_configurations")
+}
+model Company {
+    id String @id @default(uuid())
+    name String
+    owner String
+    vat_reg String?
+    ctax_reg String?
+    bank_accounts Json?
+    license_issue DateTime
+    license_expiry DateTime
+    file Bytes?
+    has_file Boolean @default(false)
+    authority String?
+    website String?
+
+    // Reverse relations
+    invoices Invoice[]
+    tanks Tank[]
+    payments Payment[]
+    employees Employee[]
+    statement_metadata StatementMetadata[]
+    ledger_metadata LedgerMetadata[]
+    projects Project[]
+
+    @@map("companies")
+}
+
+model Contact {
+    id String @id @default(uuid())
+    created_at DateTime?
+    name String
+    contact_name String?
+    contact_email String?
+    contact_number String?
+    type String
+    notes String?
+
+    // Reverse relations
+    invoices Invoice[]
+    tanks Tank[]
+    payments Payment[]
+
+    @@map("contacts")
+}
+
+model ChartOfAccounts {
+    id String @id @default(uuid())
+    code String @unique
+    name String @unique
+    category String              // 'asset', 'liability', 'equity', 'revenue', 'expense'
+    description String?
+    parent_id String?
+
+    // Relations
+    parent ChartOfAccounts? @relation("AccountHierarchy", fields: [parent_id], references: [id])
+    children ChartOfAccounts[] @relation("AccountHierarchy")
+
+    // Reverse relations
+    invoices Invoice[]
+    statements Statement[]
+    ledgers Ledger[]
+
+    @@map("chart_of_accounts")
+}
+
+model Invoice {
+    id String @id @default(uuid())
+    type String
+    number String
+    date DateTime
+    amount Float
+    item String?
+    due DateTime
+    contact_id String
+    company_id String?
+    file Bytes?
+    has_file Boolean @default(false)
+    project_allocations Json?
+    chart_id String?
+    is_inventory Boolean @default(false)
+
+    // Relations
+    contact Contact? @relation(fields: [contact_id], references: [id], onDelete: Restrict)
+    company Company? @relation(fields: [company_id], references: [id], onDelete: Restrict)
+    category ChartOfAccounts? @relation(fields: [chart_id], references: [id], onDelete: Restrict)
+
+    // Reverse relations
+    payments Payment[]
+    inventory_transactions InventoryTransaction[]
+
+    @@map("invoices")
+}
+
+model Payment {
+    id String @id @default(uuid())
+    date DateTime
+    amount Float
+    source String
+    is_future Boolean @default(false)
+    on_account Boolean @default(false)
+    is_assigned Boolean @default(false)
+    direction String                    // 'pay-in' | 'pay-out' | 'refund-in' | 'refund-out'
+    payment_group_id String?
+    contact_id String
+    company_id String
+    invoice_id String?
+
+    assignments Json? @default("{}") // {invoice_id: amount}
+
+    contact Contact @relation(fields: [contact_id], references: [id], onDelete: Restrict)
+    invoice Invoice? @relation(fields: [invoice_id], references: [id], onDelete: Restrict)
+    company Company? @relation(fields: [company_id], references: [id], onDelete: Restrict)
+
+    @@map("payments")
+}
+
+model Project {
+    id String @id @default(uuid())
+    name String
+    start DateTime
+    end DateTime
+    cargo String?
+    status String
+    notes String?
+    tanks String[]
+    vessels String[]
+    number String
+    company_id String
+    type String
+    linked_projects String[]
+
+    // Relations
+    company Company @relation(fields: [company_id], references: [id], onDelete: Restrict)
+
+    // Reverse relations
+    ledger Ledger[]
+    statement Statement[]
+
+    @@map("projects")
+}
+
+model Tank {
+    id String @id @default(uuid())
+    capacity_total Float
+    capacity_service Float
+    number String
+    location String
+    type String
+    cost_per_cbm Float
+    current_volume Float
+    current_cargo String?
+    current_cbm_mt Float?
+    contact_id String?
+    company_id String?
+    notes String?
+    status String
+    contract_start DateTime
+    contract_end DateTime
+    is_active Boolean @default(true)
+
+    // Relations
+    contact Contact? @relation(fields: [contact_id], references: [id], onDelete: Restrict)
+    company Company? @relation(fields: [company_id], references: [id], onDelete: Restrict)
+
+    // Reverse relations for tank operations
+    source_operations TankOperation[] @relation("SourceTank")
+    destination_operations TankOperation[] @relation("DestinationTank")
+    inventory_transactions InventoryTransaction[]
+
+    @@map("tanks")
+}
+
+model TankOperation {
+    id String @id @default(uuid())
+    start DateTime
+    end DateTime
+    operation String               // 'load' | 'discharge' | 'transfer'
+    cargo String
+    discharge_mt Float
+    loss_mt Float
+    cbm_mt Float                   // CBM to MT conversion rate
+    start_tank_volume Float
+    end_tank_volume Float
+    destination String?            // external destination
+    source String?                 // external source
+    source_tank_id String?         // linked source tank
+    destination_tank_id String?    // linked destination tank
+    is_historical Boolean @default(true)
+    created_at DateTime @default(now())
+    updated_at DateTime @updatedAt
+
+    // Relations
+    source_tank Tank? @relation("SourceTank", fields: [source_tank_id], references: [id], onDelete: Restrict)
+    destination_tank Tank? @relation("DestinationTank", fields: [destination_tank_id], references: [id], onDelete: Restrict)
+
+    @@map("tank_operations")
+}
+
+model Ledger {
+    id String @id @default(uuid())
+    date DateTime
+    description String
+    amount Float
+    project_id String?
+    account_id String?
+    employee_id String?
+    payroll_id String?
+    chart_id String?
+    payment_allocations Json?    // For linking to multiple payments: {payment_id: amount}
+
+    // either linked to a map of payments or a chart category
+
+    // Relations
+    project Project? @relation(fields: [project_id], references: [id], onDelete: Restrict)
+    account LedgerMetadata? @relation(fields: [account_id], references: [id])
+    employee Employee? @relation(fields: [employee_id], references: [id], onDelete: Restrict)
+    payroll Payroll? @relation(fields: [payroll_id], references: [id], onDelete: Restrict)
+    category ChartOfAccounts? @relation(fields: [chart_id], references: [id], onDelete: Restrict)
+
+    @@map("ledgers")
+}
+
+model LedgerMetadata {
+    id String @id @default(uuid())
+    display_name String?
+    currency String?
+    is_employee Boolean @default(false)
+    company_id String?
+    is_cash Boolean @default(false)
+
+    // Reverse relations
+    ledgers Ledger[]
+    company Company? @relation(fields: [company_id], references: [id], onDelete: Restrict)
+
+    @@map("ledger_metadata")
+}
+
+model Statement {
+    id String @id @default(uuid())
+    date DateTime
+    description String
+    amount Float
+    account_id String?
+    project_id String?
+    chart_id String?
+    payment_allocations Json?    // For linking to multiple payments: {payment_id: amount}
+
+    // either linked to a map of payments or a chart category
+
+    // Relations
+    project Project? @relation(fields: [project_id], references: [id], onDelete: Restrict)
+    account StatementMetadata? @relation(fields: [account_id], references: [id])
+    category ChartOfAccounts? @relation(fields: [chart_id], references: [id], onDelete: Restrict)
+
+    @@map("statements")
+}
+
+model StatementMetadata {
+    id String @id @default(uuid())
+    display_name String?
+    currency String?
+    company_id String?
+
+    // Reverse relations
+    statements Statement[]
+    company Company? @relation(fields: [company_id], references: [id], onDelete: Restrict)
+
+    @@map("statement_metadata")
+}
+
+model Employee {
+    id String @id @default(uuid())
+    first_name String
+    last_name String?
+    email String? @unique
+    phone String?
+    position String
+    department String?
+    monthly_salary Float
+    join_date DateTime
+    leave_date DateTime?
+    is_active Boolean @default(true)
+    address String?
+    bank_iban String?
+    bank_name String?
+    notes String?
+    company_id String
+
+    // Relations
+    company Company @relation(fields: [company_id], references: [id], onDelete: Restrict)
+
+    // Reverse relations
+    ledgers Ledger[]
+    payrolls PayrollEmployee[]
+
+    @@map("employees")
+}
+
+model Payroll {
+    id String @id @default(uuid())
+    period_start DateTime
+    period_end DateTime
+    payment_date DateTime
+    total_amount Float
+    notes String?
+    employee_id String[]
+
+    // Reverse relations
+    employees PayrollEmployee[]
+    ledgers Ledger[]
+
+    @@map("payrolls")
+}
+
+model PayrollEmployee {
+    id String @id @default(uuid())
+    payroll_id String
+    employee_id String
+    base_salary Float
+    bonuses Float @default(0)
+    deductions Float @default(0)
+    gross_amount Float
+    net_amount Float
+
+    // Relations
+    payroll Payroll @relation(fields: [payroll_id], references: [id], onDelete: Restrict)
+    employee Employee @relation(fields: [employee_id], references: [id], onDelete: Restrict)
+
+    @@unique([payroll_id, employee_id])
+    @@map("payroll_employees")
+}
+
+model InventoryTransaction {
+    id String @id @default(uuid())
+    invoice_id String
+    tank_id String
+    volume Float
+    cargo String
+    cbm_mt Float
+    unit_cost Float
+    transaction_type String
+    created_at DateTime @default(now())
+
+    // FIFO tracking fields
+    sequence_number Int @default(autoincrement())
+    is_consumed Boolean @default(false)
+    consumed_by String[] @default([]) // Array of Invoice IDs that consumed this inventory
+    remaining_volume Float? // For partial consumption tracking
+
+    // Relations
+    invoice Invoice @relation(fields: [invoice_id], references: [id], onDelete: Restrict)
+    tank Tank @relation(fields: [tank_id], references: [id], onDelete: Restrict)
+
+    @@map("inventory_transactions")
+    @@index([tank_id, sequence_number])
+}

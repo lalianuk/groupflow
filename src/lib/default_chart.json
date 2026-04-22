@@ -1,0 +1,130 @@
+[
+
+    {
+        "code": "1000",
+        "name": "Cash",
+        "category": "asset",
+        "description": "Petty cash on hand"
+    },
+    {
+        "code": "1100",
+        "name": "Bank Accounts",
+        "category": "asset",
+        "description": "Business banking accounts"
+    },
+    {
+        "code": "1200",
+        "name": "Accounts Receivable",
+        "category": "asset",
+        "description": "Money owed customers"
+    },
+    {
+        "code": "1210",
+        "name": "Trade Receivables",
+        "category": "asset",
+        "description": "Customer invoice balances",
+        "parent_code": "1200"
+    },
+    {
+        "code": "1300",
+        "name": "Inventory",
+        "category": "asset",
+        "description": "Stock and materials"
+    },
+    {
+        "code": "2000",
+        "name": "Accounts Payable",
+        "category": "liability",
+        "description": "Money owed suppliers"
+    },
+    {
+        "code": "2010",
+        "name": "Trade Payables",
+        "category": "liability",
+        "description": "Supplier invoice balances",
+        "parent_code": "2000"
+    },
+    {
+        "code": "2300",
+        "name": "Long-term Debt",
+        "category": "liability",
+        "description": "Loans and mortgages"
+    },
+    {
+        "code": "3000",
+        "name": "Owner's Equity",
+        "category": "equity",
+        "description": "Business owner investment"
+    },
+    {
+        "code": "3100",
+        "name": "Retained Earnings",
+        "category": "equity",
+        "description": "Accumulated business profits"
+    },
+
+
+    {
+        "code": "4000",
+        "name": "Sales Revenue",
+        "category": "revenue",
+        "description": "Income from sales"
+    },
+
+
+    {
+        "code": "5000",
+        "name": "Cost of Goods Sold",
+        "category": "expense",
+        "description": "Direct product costs"
+    },
+
+    {
+        "code": "5100",
+        "name": "Operating Expenses",
+        "category": "expense",
+        "description": "General business expenses"
+    },
+    {
+        "code": "5200",
+        "name": "Bank Charges",
+        "category": "expense",
+        "description": "Banking fees costs"
+    },
+    {
+        "code": "5300",
+        "name": "Staff Expenses",
+        "category": "expense",
+        "description": "Employee salary costs"
+    },
+    {
+        "code": "5400",
+        "name": "Project Commissions",
+        "category": "expense",
+        "description": "Project related commissions"
+    },
+    {
+        "code": "5600",
+        "name": "Office Expenses",
+        "category": "expense",
+        "description": "Office supplies costs"
+    },
+    {
+        "code": "5700",
+        "name": "Travel Expenses",
+        "category": "expense",
+        "description": "Business travel costs"
+    },
+    {
+        "code": "5800",
+        "name": "Professional Services",
+        "category": "expense",
+        "description": "Legal consulting fees"
+    },
+    {
+        "code": "5900",
+        "name": "Other Expenses",
+        "category": "expense",
+        "description": "Miscellaneous business costs"
+    }
+]

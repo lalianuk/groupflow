@@ -1,0 +1,143 @@
+{
+    "dashboard": {
+        "name": "Dashboard",
+        "hasSubAreas": false,
+        "dependencies": {}
+    },
+    "statements": {
+        "name": "Bank Statements",
+        "hasSubAreas": true,
+        "dependencies": {}
+    },
+    "ledgers": {
+        "name": "Ledger Accounts",
+        "hasSubAreas": true,
+        "dependencies": {}
+    },
+    "companies": {
+        "name": "Companies",
+        "hasSubAreas": false,
+        "dependencies": {}
+    },
+    "contacts": {
+        "name": "Contacts",
+        "hasSubAreas": false,
+        "dependencies": {
+            "sales": "view",
+            "purchases": "view",
+            "payments": "view",
+            "projects": "view",
+            "companies": "view"
+        }
+    },
+    "sales": {
+        "name": "Sales",
+        "hasSubAreas": false,
+        "dependencies": {
+            "purchases": "view",
+            "payments": "view",
+            "projects": "view",
+            "companies": "view",
+            "contacts": "view",
+            "chart": "view"
+        }
+    },
+    "purchases": {
+        "name": "Purchases",
+        "hasSubAreas": false,
+        "dependencies": {
+            "sales": "view",
+            "payments": "view",
+            "projects": "view",
+            "companies": "view",
+            "contacts": "view",
+            "chart": "view"
+        }
+    },
+    "payments": {
+        "name": "Payments",
+        "hasSubAreas": false,
+        "dependencies": {
+            "sales": "view",
+            "purchases": "view",
+            "contacts": "view"
+        }
+    },
+    "projects": {
+        "name": "Projects",
+        "hasSubAreas": true,
+        "dependencies": {
+            "sales": "view",
+            "purchases": "view",
+            "tanks": "view",
+            "contacts": "view"
+        }
+    },
+    "tanks": {
+        "name": "Tanks",
+        "hasSubAreas": false,
+        "dependencies": {
+            "projects": "view"
+        }
+    },
+    "employees": {
+        "name": "Employees",
+        "hasSubAreas": false,
+        "dependencies": {}
+    },
+    "payroll": {
+        "name": "Payroll",
+        "hasSubAreas": false,
+        "dependencies": {
+            "employees": "edit",
+            "emp_ledgers": "edit"
+        }
+    },
+    "emp_ledgers": {
+        "name": "Employee Ledgers",
+        "hasSubAreas": true,
+        "dependencies": {}
+    },
+    "chart": {
+        "name": "Chart of Accounts",
+        "hasSubAreas": false,
+        "dependencies": {}
+    },
+    "profit-loss": {
+        "name": "Profit & Loss",
+        "hasSubAreas": false,
+        "dependencies": {
+            "chart": "view",
+            "companies": "view",
+            "projects": "view",
+            "tanks": "view",
+            "sales": "view",
+            "purchases": "view"
+        }
+    },
+    "balance-sheet": {
+        "name": "Balance Sheet",
+        "hasSubAreas": false,
+        "dependencies": {
+            "chart": "view",
+            "companies": "view",
+            "projects": "view",
+            "tanks": "view",
+            "sales": "view",
+            "purchases": "view"
+        }
+    },
+    "reconciliation": {
+        "name": "Reconciliation",
+        "hasSubAreas": false,
+        "dependencies": {
+            "sales": "view",
+            "purchases": "view",
+            "statements": "view",
+            "ledgers": "view",
+            "emp_ledgers": "view",
+            "payments": "view",
+            "chart": "edit"
+        }
+    }
+}
